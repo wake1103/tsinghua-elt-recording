@@ -12,7 +12,7 @@
   - 录音 / 出分 / 提交**只支持本机已登录的 Microsoft Edge**；
   - Agent 的内置浏览器（WorkBuddy Browser / IAB，Electron）会话独立、无站点级麦克风设备选择、UIA 与音频会话脚本定位不到，**不能用于录音或提交**，仅可人工只读查看；
   - Edge 扩展通道可辅助读取 DOM / 滚动，但录音、停止、提交仍须走脚本 `-Live` 流程。
-- 扩充 `README.md` 的「使用方法」：首次配置清单（VB-CABLE、Edge 登录与站点麦克风、桌面权限、`work/` 目录、语音与目标分）、对话调用示例、关键参数说明（`default_goal`、`-Goal`、`-Live`、`-ExpectedScore`、`-CheckNext`、`-Save`、`-Orange`、`-Work` / `-Folder` 等）与注意事项。
+- 新增 `README.md` 的「使用方法」：首次设置、对话示例、常用参数与注意事项（精简版）。
 
 ### 包含
 

@@ -61,61 +61,40 @@ git clone https://github.com/wake1103/tsinghua-elt-recording.git "$HOME\.workbud
 
 ## 使用方法
 
-### 1. 使用前要设置什么（首次配置清单）
+### 首次设置
 
-按顺序完成下面几项，之后每次使用只需要保持 Edge 页面已登录并打开：
+1. 安装 **VB-CABLE**；在 `edge://settings/content/microphone` 中把课程站点的麦克风设为 `CABLE Output (VB-Audio Virtual Cable)`。**不要**改 Windows 全局默认设备。
+2. 用 **Microsoft Edge** 登录并打开课程页，保持标签页打开。内置浏览器不能用于录音和提交（见[浏览器兼容性](references/browser-compat.md)）。
+3. 准备 `work/<tag>/` 目录：本页原文存为 `text.json`（按录音行顺序的字符串数组），候选音频存为 `NN_<样式>.wav`。脚本在 `work/` 的上一级目录运行。
+4. 本机需有 PowerShell 7；目标分默认读 [`settings.json`](settings.json) 的 `default_goal`（当前 95），在任务里直接说目标分即可覆盖。
+5. 仅用于教师允许合成语音、且你本人有权处理的课程。
 
-| 步骤 | 要设置的内容 | 要求 / 注意 |
-| --- | --- | --- |
-| 1 | **安装 VB-CABLE** | 装好后系统会出现 `CABLE Input (VB-Audio Virtual Cable)` 和 `CABLE Output (VB-Audio Virtual Cable)`。不要在 Windows 里把它们设为全局默认设备 |
-| 2 | **在 Edge 登录课程** | 用你平时使用的 Microsoft Edge 登录「清华社英语在线」并停留在要做的课程页；保持标签页打开。不要用 Agent 内置浏览器替代 |
-| 3 | **设置 Edge 的站点麦克风** | 打开 `edge://settings/content/microphone`，找到清华社课程站点，把麦克风改为 `CABLE Output (VB-Audio Virtual Cable)`（优先选不带“系统默认”的那一项）。只需给 Edge / 该站点设置，**不要改 Windows 的默认播放或默认录音设备** |
-| 4 | **允许 Agent 操作本机桌面** | Agent 需要能在你的 Windows 交互桌面运行 PowerShell 7 并读取 Edge 的 UI Automation 节点。按你所用客户端（如 WorkBuddy）的规则授予终端 / 桌面控制权限；如果 Agent 看不到 Edge 窗口，先确认 Edge 没有被最小化或被其他窗口完全遮挡 |
-| 5 | **准备 `work/` 工作目录** | 在磁盘任意位置新建 `work/`，每个页面单独建子目录 `work/<tag>/`（如 `work/u5ai44/`），把本页完整原文存成 `text.json`（按录音行顺序的字符串数组），把候选音频按 `NN_<样式>.wav` 放入（如 `04_K86.wav`）。脚本通常在 `work/` 的上一级目录运行 |
-| 6 | **准备语音（可选）** | 已有 WAV 可直接复用；需要本地合成时，本机要有 Python 3.10+ 及 `work/` 下的 Kokoro-ONNX 模型、voices、ttsdeps（NumPy、ONNX Runtime、eSpeak NG），或改用 Windows 自带的 `SAPI.SpVoice`（如 David / Zira）。仓库不包含模型和旧版 `work/clarity.py` 等脚本 |
-| 7 | **确认目标分** | 默认目标分是 [`settings.json`](settings.json) 里的 `default_goal`（当前 `95`）。只在本次任务没有特别说明时生效；每次任务里直接说“目标 97 分”即可覆盖，不必改文件 |
-| 8 | **确认课程已获允许** | 只对**教师允许使用合成语音**、且你本人有权处理的课程与题目使用；不处理其他课程、不修改任何成绩或进度 |
+### 怎么用
 
-> 核对设置是否正确的只读方式：让 Agent 运行 [references/windows.md](references/windows.md) 里的 `Get-EltView` / `Get-EltReadingRow` 或 `summarize_attempts.py`，能看到当前页、行号、原文和分数即可，不需要点击录音。
+在对话中直接描述任务即可，例如：
 
-### 2. 在对话里怎么调用
+- 查进度：“用 `$tsinghua-elt-recording` 只读核对当前页进度，不要点任何按钮。”
+- 分析低分：“第 4 行 92 分，先读解析给建议，不要录音。”
+- 逐句录音：“老师允许合成语音，我授权你录本页未达标的行，目标 95，已达标的不要重录。”
+- 角色扮演：“这页是 Role play，我的角色是 Carmen，先核对全篇台词，等我确认再开始。”
+- 提交：“本页每行都达到 95 分后再提交并核验回执。”
 
-安装后，直接描述任务即可（提到 Skill 名称或说“用清华社录音 skill”更明确）。常见用法：
+第一次建议按「只读核对 → 只预检（不带 `-Live`）→ 单行 `-Live` 试录」逐步确认，再继续整页。
 
-| 你想做什么 | 可以这样对 Agent 说 | Skill 会怎么做 |
-| --- | --- | --- |
-| 只查进度 | “用 `$tsinghua-elt-recording` 只读核对当前页的录音进度，不要点任何按钮。” | 用 UI Automation 读当前页（必要时结合 `work/` 日志），列出页码、题型、各行当前分与未完成项；**不点击** |
-| 分析某行为什么低分 | “第 4 行只有 92 分，先读这一行的解析，告诉我分项和标橙词，给下次读法建议，不要录音。” | 展开本行「解析」，读取准确度 / 流利度 / 完整度 / 发音 / 韵律与词色，给出**只改一处**的建议后停止 |
-| 逐句跟读（Listen and repeat / Pronunciation） | “老师允许用合成语音。我授权你用 CABLE 对本页未达标的行逐条录音，目标 95，已达标的不要重录。” | 先预检原文、当前分和音频；确认路由后每次只对一行 `-Live` 录一个 WAV，出分后达标即停，低分自动进入解析复盘 |
-| 连续角色扮演（Role play） | “这页是 Role play，我的角色是 Carmen，请先核对全篇气泡和我的台词，准备好后等我确认再开始。” | 先只读识别弹窗、角色和全篇台词顺序；备齐所选角色每段 WAV 并预加载；你说开始后一次 `Start` 连续接话，整篇结束再复盘 |
-| 提交整页 | “本页每一行都已达到 95 分，确认后再点 Submit，并核对回执。” | 逐行复核所有必录行当前有效分 ≥ 目标、无活动录音，确认后在授权范围内点一次 `Submit` 并核验回执；状态不明不重复提交 |
+### 常用参数
 
-**第一次使用建议**：先做一次“只读核对” → 再做一条“只预检不录音”（`reading_once.ps1` 不带 `-Live`）→ 再做**一行** `-Live` 试录，确认页面出现真实新分且没有走实体麦克风 → 再继续整页。角色扮演请另外从 `references/role-play.md` 开始。
+| 参数 / 设置 | 说明 |
+| --- | --- |
+| `-Live` | 唯一真正发声、录音的开关；默认只做只读预检 |
+| `-Goal` | 本次目标分；`default_goal` 只是未指定时的默认值 |
+| `-ExpectedScore` | 确认空白/未录填 `-1`；重录填当前实分 |
+| `-Work` / `-Folder` | 工作目录 / 当前页目录 `work/<tag>/` |
 
-### 3. 关键设置与参数说明
+其他参数与完整步骤见 [`SKILL.md`](SKILL.md) 和 `references/`。
 
-| 设置 / 参数 | 在哪里 | 说明与注意 |
-| --- | --- | --- |
-| `default_goal` | [`settings.json`](settings.json) | 默认最低整数分，当前 `95`。只在用户未指定目标时使用；说“97 分以上”按 97、“超过 97 分”按 98 解析（`summarize_attempts.py` 的 `resolve_goal`） |
-| `-Goal` | 各录音 / 复盘脚本参数 | 本次任务的目标分；复盘、录音、重录前检查必须使用同一个目标值 |
-| `-Live` | `reading_once.ps1`、`role_run.ps1` | **唯一会真正发声 / 点击录音的开关**。不带它时全部为只读预检；只有在你明确授权、当前路由核对无误、且预检通过后才能加 |
-| `-ExpectedScore` | `reading_once.ps1` | 启动前该行应该显示的分数：确认空白 / 未录用 `-1`；重录时填当前实分。防止在页面状态与预期不符时误录 |
-| `-CheckNext` | `reading_feedback.ps1` | 低分重录前检查候选是否满足“只改一处且有依据”；`reading_once.ps1` 重录时会自动执行，不要绕过 |
-| `-Save` / `--save` | `reading_feedback.ps1`、`role_plan.py`、`role_review.py` 等 | 把本次分项 / 计划 / 复盘写入 `feedback.jsonl`、`plan.json` 等；仅在确有本轮记录时使用 |
-| `-Orange` | `reading_feedback.ps1` | 按原文词序传入本轮确认的标橙词位置（从 1 开始，重复词用位置区分） |
-| `-Work` / `-Folder` | 录音脚本 | `-Work` 是包含 `mix.cs` 等设备适配文件的工作目录，`-Folder` 是当前页的 `work/<tag>/`；建议都传绝对路径，每个页面的记录不要混用 |
-| `-WarmupMs` | `reading_once.ps1` | 确认「停止」出现后的收音缓冲，默认约 650 ms；不要用它来猜“录音已开始” |
-| Edge 站点麦克风 | `edge://settings/content/microphone` | 必须设为 `CABLE Output (VB-Audio Virtual Cable)`；不要只在 Windows 里把默认录音设备改成虚拟线 |
-| 语音样式码 | 文件名 `NN_<样式>.wav` | 如 `K86` = `af_kore`、速度 0.86；样式码含义与实测见 [`references/voice-tuning.md`](references/voice-tuning.md) |
+### 注意
 
-### 4. 使用时的注意事项
-
-- **浏览器**：只使用本机已登录的 **Edge**。WorkBuddy 内置浏览器（IAB）只能人工只读查看，不能用于录音、出分或提交，原因见 [`references/browser-compat.md`](references/browser-compat.md)。
-- **设备**：不要改 Windows 全局默认播放 / 录音设备，不要外放、不要用实体麦克风、不要选 Realtek 或远程音频设备；发现路由不符立即暂停。
-- **页面操作**：不要刷新草稿、不要点 `Retry`、不要在页面状态不明时重新登录或切到报错 `-90009` 的微信小程序；每次展开、滚动或切页后都要重新定位控件。
-- **分数**：只认当前页面显示的有效分和本轮回执；历史最高分、旧文件名、目录完成率都不能当作当前成绩。达标（≥ 目标）立即保留，不为满分重录。
-- **授权**：录音、提交、保存截图、写本地记录都要在你明确授权的范围内；你说停止时立即停止，不留下录音、播放或循环进程。
-- **许可**：仅供学习和分享交流，**严禁任何商业行为**（详见 [`LICENSE`](LICENSE)）。
+不改全局默认音频设备，不刷新草稿，不点 `Retry`，不为满分重录；达标即停，只认当前页有效分，你说停就停。仅供学习和分享，严禁商业用途。
 
 ## 仓库结构
 
