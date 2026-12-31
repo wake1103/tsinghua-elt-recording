@@ -81,7 +81,7 @@ flowchart TD
 ## 6. 浏览器通道
 
 - **唯一受支持的录音 / 提交端**：本机已登录的 Microsoft Edge（UIA + VB-CABLE）。
-- **Agent 内置浏览器（WorkBuddy Browser / IAB，Electron）**：只能人工只读查看。它有自己的会话与权限存储，需要重新登录；没有按站点选择麦克风的能力，会使用系统默认输入（通常是实体麦克风）；`msedge` 进程/窗口与音频会话断言都定位不到它。因此不提供 IAB 自动化录音、出分或提交。
+- **Agent 内置浏览器（Electron 内核，IAB）**：只能人工只读查看。它有自己的会话与权限存储，需要重新登录；没有按站点选择麦克风的能力，会使用系统默认输入（通常是实体麦克风）；`msedge` 进程/窗口与音频会话断言都定位不到它。因此不提供 IAB 自动化录音、出分或提交。
 - **Edge 扩展通道**：连接的是同一个已登录 Edge，可辅助读 DOM、滚动或展开目录；但录音、停止、提交仍须由脚本 `-Live` 完成，以免绕过互斥锁、`pending-*.json` 与回执校验。
 - 完整对照与改造清单见 [`references/browser-compat.md`](../references/browser-compat.md)。
 

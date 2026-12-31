@@ -43,7 +43,7 @@
 | 浏览器通道 | 只读核对 | 录音 / 出分 / 提交 |
 | --- | --- | --- |
 | 本机已登录的 **Microsoft Edge** | 支持 | **支持（唯一受支持通道）** |
-| Agent 的 **内置浏览器**（如 WorkBuddy Browser / IAB，Electron） | 仅可人工查看，不作为依据 | **不支持**：独立会话需重新登录、无按站点选 `CABLE Output` 的能力（会用系统默认麦克风）、UIA 脚本按 Edge 窗口与 `msedge` 音频会话定位，找不到它 |
+| Agent 的 **内置浏览器**（Electron 内核） | 仅可人工查看，不作为依据 | **不支持**：独立会话需重新登录、无按站点选 `CABLE Output` 的能力（会用系统默认麦克风）、UIA 脚本按 Edge 窗口与 `msedge` 音频会话定位，找不到它 |
 | **Edge 扩展通道**（连接用户的 Edge） | 可辅助读 DOM / 滚动 | 录音仍必须走脚本 `-Live`；扩展直接点「录音 / 停止 / Submit」会绕过互斥锁与回执校验，禁止 |
 
 因此，**内置浏览器可以打开页面看进度，但不能代替 Edge 完成录音和提交**；详细原因、只读用法与若要支持 IAB 所需的改造见 [`references/browser-compat.md`](references/browser-compat.md)。
@@ -59,16 +59,15 @@ Skill 不需要安装依赖包，下载后放进 Agent 的 skills 目录即可�
 
 | 客户端 | 放置位置 |
 | --- | --- |
-| WorkBuddy | `C:\Users\<你的用户名>\.workbuddy\skills\tsinghua-elt-recording` |
-| 其他支持 Agent Skills 的客户端 | 其对应的 skills 目录 |
+| 任意支持 Agent Skills 的客户端 | 该客户端对应的 skills 目录，例如 `<Agent 配置目录>/skills/tsinghua-elt-recording`（具体位置以客户端说明为准） |
 
 确认目标目录下能直接看到 `SKILL.md` 即安装完成。
 
 **方式二：git clone**
 
 ```powershell
-# WorkBuddy（用户级 skills）
-git clone https://github.com/wake1103/tsinghua-elt-recording.git "$HOME\.workbuddy\skills\tsinghua-elt-recording"
+# 把引号中的路径换成你所用 Agent 的 skills 目录
+git clone https://github.com/wake1103/tsinghua-elt-recording.git "<你的 Agent skills 目录>\tsinghua-elt-recording"
 ```
 
 之后更新执行 `git pull`（或重新下载覆盖）即可。装好后可以对新对话说“用 `$tsinghua-elt-recording` 只读核对当前页录音进度”来确认已生效。

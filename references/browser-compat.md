@@ -5,16 +5,16 @@
 | 通道 | 能否只读核对 | 能否录音 / 出分 | 能否提交 | 说明 |
 | --- | --- | --- | --- | --- |
 | 本机已登录的 **Microsoft Edge** 普通窗口 | 可以 | **可以（唯一受支持）** | 可以（需授权并核验） | `SKILL.md` 与 `scripts/` 的 UIA + VB-CABLE 路径 |
-| WorkBuddy **内置浏览器**（WorkBuddy Browser / IAB，Electron） | 仅人工查看 | **不可以** | **不可以** | 独立会话、无站点级麦克风设备选择、脚本定位不到，详见下文 |
-| WorkBuddy **Edge 扩展通道**（连接用户的 Edge） | 可以辅助 | 仅辅助读 DOM，录音仍走脚本 | 辅助，需按脚本规则核验 | 操作的是同一个已登录 Edge，保留站点麦克风设置 |
+| Agent 的 **内置浏览器**（Electron 内核，IAB） | 仅人工查看 | **不可以** | **不可以** | 独立会话、无站点级麦克风设备选择、脚本定位不到，详见下文 |
+| Agent 的 **Edge 扩展通道**（连接用户的 Edge） | 可以辅助 | 仅辅助读 DOM，录音仍走脚本 | 辅助，需按脚本规则核验 | 操作的是同一个已登录 Edge，保留站点麦克风设置 |
 
 **当前版本 `0.1.0-preview` 不提供内置浏览器（IAB）的自动化录音或提交通路。** 不要为了“试试看”用 IAB 点录音、提交或 `Retry`。
 
 ## 为什么内置浏览器不能直接用来录音
 
-1. **独立会话与独立配置。** IAB 是 WorkBuddy 自带的 Electron 浏览器，Cookie、登录态与权限存储都和 Edge 分开。Edge 里已登录的清华社课程不会带过去；`edge://settings/content/microphone` 中给课程站点指定的 `CABLE Output (VB-Audio Virtual Cable)` 也不会带过去，IAB 没有等价的按站点选麦克风界面。
+1. **独立会话与独立配置。** IAB 是 Agent 客户端自带的 Electron 浏览器，Cookie、登录态与权限存储都和 Edge 分开。Edge 里已登录的清华社课程不会带过去；`edge://settings/content/microphone` 中给课程站点指定的 `CABLE Output (VB-Audio Virtual Cable)` 也不会带过去，IAB 没有等价的按站点选麦克风界面。
 2. **输入设备不可控。** IAB 页面调用麦克风时使用系统默认输入设备，通常就是实体麦克风。本 Skill 明确禁止改动 Windows 全局默认设备；在不改默认设备的前提下，IAB 无法保证录到的是虚拟线，可能把实体麦克风声音录进去或完全无声。
-3. **脚本定位不到 IAB 的页面。** `reading_analysis.psm1`、`reading_once.ps1`、`role_view.ps1` 通过 UI Automation 查找 Edge 窗口和 `Document`「清华社英语在线」；`role_audio.ps1` 及设备校验核对的是 `msedge` 音频会话与 PID。IAB 是 `WorkBuddy-app.exe` 进程，窗口、文档和音频会话都不在这些断言里，预检会直接失败（例如 `无法唯一确认 Edge 课程窗口` 或路由校验失败）。
+3. **脚本定位不到 IAB 的页面。** `reading_analysis.psm1`、`reading_once.ps1`、`role_view.ps1` 通过 UI Automation 查找 Edge 窗口和 `Document`「清华社英语在线」；`role_audio.ps1` 及设备校验核对的是 `msedge` 音频会话与 PID。IAB 属于 Agent 客户端自己的进程（不是 `msedge`），窗口、文档和音频会话都不在这些断言里，预检会直接失败（例如 `无法唯一确认 Edge 课程窗口` 或路由校验失败）。
 4. **关键证据拿不到。** 「同一行出现停止」「本行解析面板」「五项分项与词色」「提交回执」都要求按 UIA 节点和同进程音频会话硬核验；仅凭截图、DOM 文本或视觉高亮不满足 Skill 的证据标准。
 
 ## 只读场景下如何使用内置浏览器
@@ -25,7 +25,7 @@
 
 ## Edge 扩展通道（可选辅助）
 
-当 WorkBuddy 能列出 `Microsoft Edge` 扩展浏览器时（说明 Edge 已安装并连接 WorkBuddy 浏览器扩展），它操作的**就是同一个已登录 Edge**，可以把它当作只读/辅助手段：
+当 Agent 的浏览器工具能列出 `Microsoft Edge` 通道时（说明 Edge 已安装并连接该 Agent 的浏览器扩展），它操作的**就是同一个已登录 Edge**，可以把它当作只读/辅助手段：
 
 - 适合：读取当前页 DOM 文本、帮助滚动到视口外区域、展开被收起的目录，或截图留证。
 - 仍然有效的前提：`SKILL.md` 的核对规则不变——课程、单元、页码、题型、原文、行号与当前分都要核对；每次 DOM 变化后重新读取。
