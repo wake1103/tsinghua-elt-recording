@@ -1,0 +1,4 @@
+interface:
+  display_name: "清华社英语在线录音练习"
+  short_description: "清华社英语跟读与角色扮演，逐句低分自动打开本行解析，按分项和标橙词调整朗读"
+  default_prompt: "使用 $tsinghua-elt-recording 只读核对清华社英语在线当前页的录音进度，列出已确认和待核实的条目。"

@@ -1,0 +1,152 @@
+# tsinghua-elt-recording
+
+一个面向「清华社英语在线」（新世界交互英语 / Unipus）录音题的 **Agent Skill**：在已登录的 Microsoft Edge 中核对课程进度，用本地离线语音合成（Kokoro-ONNX / Windows SAPI）配合 VB-CABLE 虚拟音频线完成逐句跟读（Listen and repeat / Pronunciation）和连续角色扮演（Role play），并以网页真实评分与「解析」面板为依据做定向调音。
+
+> 本仓库只包含 Skill 本体（提示词、参考文档、PowerShell / Python 脚本与离线测试），**不包含**任何账号凭据、浏览器配置、模型权重、录音或学习记录。
+
+## 特性
+
+- **只读优先**：核对进度、读分、看解析都可以在不点击录音的前提下完成；所有会发声或点击的入口默认处于预检模式，必须显式传入 `-Live` 才会执行。
+- **达标即停**：沿用用户本次目标分（默认 95，见 [`settings.json`](settings.json)），达到目标立即保留，不为满分重录，不覆盖已达标记录。
+- **低分先看解析**：每次有效正分低于目标时，先展开本行「解析」，核对准确度、流利度、完整度、发音、韵律与标橙词，按证据只改一处（漏读 / 截断 / 单个词 / 语速 / 停顿 / 意群），连续两次未提分即暂停。
+- **逐句单条流程**：`reading_once.ps1` 一次只处理一行、一个 WAV，录音结束后自动记录真实得分并生成回执；低分自动进入复盘。
+- **连续角色扮演**：按当页实际气泡识别角色与发言顺序，预先生成所选角色的全部台词 WAV，一次 `Start` 内按严格时序连续接话，整篇结束后再复盘。
+- **可追溯、可恢复**：`attempts.txt`、`feedback.jsonl`、`receipt-*.json`、`pending-<行号>.json` 记录每次尝试；中断或同分时有明确的核验规则，证据不足即暂停而不是重录。
+- **纯离线测试**：Python 单测与 PowerShell 离线测试不打开浏览器、不触发音频。
+
+## 适用范围与合规边界
+
+- 仅在**教师允许使用合成语音**、且你本人已登录并授权处理的课程与题目范围内使用。
+- 只处理未完成或经授权的录音题；不修改分数、进度、计时或请求数据，不读取、保存登录凭据。
+- 全程走 `CABLE Input → VB-CABLE → CABLE Output` 内部音频通道，不外放、不使用实体麦克风、不改动系统默认设备。
+- 提交必须在用户授权范围内，提交前后都要核验；脚本本身**不会**绕过用户确认自动提交。
+- 本项目与清华大学出版社、Unipus / 新世界交互英语平台无任何关联；因使用产生的账号或学业风险由使用者自行承担。
+
+## 环境要求
+
+| 组件 | 说明 |
+| --- | --- |
+| Windows 10/11 | 依赖 UI Automation、SAPI 与 VB-CABLE |
+| PowerShell 7 (`pwsh`) | 所有 `.ps1` / `.psm1` 脚本 |
+| Microsoft Edge | 已登录「清华社英语在线」；需先在 `edge://settings/content/microphone` 中把课程站点麦克风设为 `CABLE Output (VB-Audio Virtual Cable)` |
+| VB-CABLE Virtual Audio Device | 官网安装；发送端固定为 `CABLE Input (VB-Audio Virtual Cable)` |
+| Python 3.10+ | 标准库即可运行 `scripts/*.py` 与测试 |
+| 本地 TTS（可选） | 复用已有 WAV 时不需要；自行合成需要本机 `work/` 下的 Kokoro-ONNX 模型、voices、ttsdeps（NumPy、ONNX Runtime、eSpeak NG），或直接用 Windows `SAPI.SpVoice` |
+
+## 安装
+
+把整个目录放到 Agent 的 skills 目录，并保留目录名 `tsinghua-elt-recording`：
+
+```powershell
+# WorkBuddy（用户级 skills）
+git clone https://github.com/wake1103/tsinghua-elt-recording.git "$HOME\.workbuddy\skills\tsinghua-elt-recording"
+```
+
+其他支持 Agent Skills 规范（`SKILL.md` 含 `name` / `description`）的客户端，放入其对应的 skills 目录即可；`agents/openai.yaml` 提供 Codex 风格的展示名与默认提示。
+
+## 使用方式
+
+在对话中显式引用该 Skill（例如“用 `$tsinghua-elt-recording` 只读核对当前页录音进度”）或直接描述符合其触发条件的任务。Skill 会按 [`SKILL.md`](SKILL.md) 的分流表处理：
+
+1. **只查进度**：只读，不点击。
+2. **只分析扣分**：可在指定行展开解析并给出建议，然后停止。
+3. **逐句录音**：`references/windows.md` → `reading_once.ps1`（预检 → `-Live` 录一行 → 出分 → 低分走 `reading_feedback.ps1`）。
+4. **连续角色扮演**：先读 `references/role-play.md`，跳过逐句流程。
+5. **提交**：仅在对应用户授权与题型规则下，核验后单击一次 `Submit` 并复查回执。
+
+目标分默认读取 [`settings.json`](settings.json) 的 `default_goal`（当前 95）。用户在本次任务中的说法优先，“97 分以上”含 97、“超过 97 分”最低 98，由 `summarize_attempts.py` 的 `resolve_goal` 统一解析。
+
+## 仓库结构
+
+```text
+tsinghua-elt-recording/
+├── SKILL.md                    # Skill 入口：主流程与硬性约束
+├── settings.json               # 默认目标分 default_goal
+├── agents/openai.yaml          # Agent 界面元数据（展示名 / 默认提示）
+├── references/                 # 现场操作手册（按需加载）
+│   ├── handoff.md              # 接手旧任务、比较原机与 ZIP 日志
+│   ├── windows.md              # Windows UIA 只读核验、设备检查、授权后操作、中断复核
+│   ├── score-feedback.md       # 低分 → 解析 → 定位橙词 → 一次只改一处 → 重录前检查
+│   ├── voice-tuning.md         # 实测音色/样式码与调音记录
+│   └── role-play.md            # 连续角色扮演全流程
+├── scripts/                    # 可执行脚本（见下表）
+├── tests/                      # 纯离线测试
+├── docs/                       # 项目说明与历史资料
+├── README.md
+└── LICENSE
+```
+
+### 脚本速查
+
+| 脚本 | 作用 | 是否只读 |
+| --- | --- | --- |
+| `scripts/reading_analysis.psm1` | 读取 UIA 视图（`Get-EltView`）、把当前行与原文/分数关联（`Get-EltReadingRow`）、定位并读取「解析」面板与词色、保存取证截图 | 只有 `-Open` 会展开本行解析 |
+| `scripts/reading_feedback.ps1` | 逐句复盘入口：读分项与橙词、写 `feedback.jsonl`（`-Save`）、重录前 `-CheckNext` 检查 | 不点击录音 |
+| `scripts/reading_once.ps1` | 单条跟读：校验原文/当前分/音频 → 定位本行按钮 → 预检；`-Live` 时录音、定向发送、停止、读真实新分并写回执 | 默认只读 |
+| `scripts/reading_session.ps1` | 单条跟读的状态机与断言（离线测试用），不连接桌面 | 是 |
+| `scripts/role_view.ps1` | 只读抓取角色扮演页面的角色弹窗、全篇气泡、角色列表与可发言信号 | 是 |
+| `scripts/role_plan.py` | 离线比较本页可选角色、复用已核对音频、生成本页 `text.json` / `plan.json`（`--save`） | 是 |
+| `scripts/role_run.ps1` | 角色扮演连续运行：默认核验与预加载，`-Replay` 离线演练，`-Observe` 只读，仅 `-Live` 发声 | 默认只读 |
+| `scripts/role_audio.ps1` | 角色音频流校验（SHA-256、PCM 格式）、设备检查、CABLE 路由与发送 | 仅 `-Live` 发声 |
+| `scripts/role_review.py` | 复盘角色扮演整篇总分与轮次时序，写 `feedback.jsonl`（`--save`） | 是 |
+| `scripts/review_score.py` | 比较同页同行多轮总分、分项与橙词，给出下一轮单项调整建议 | 是 |
+| `scripts/word_variant.py` | 在已核实的完整音素串中只替换一处；默认预览，`--render-with` 才生成 WAV | 默认只读 |
+| `scripts/summarize_attempts.py` | 读取并汇总 `work/<tag>/` 或交接 ZIP 的日志与进度；统一解析目标分 | 是 |
+
+> 说明：`references/` 中提到的 `work/clarity.py`、`work/routing.ps1`、`work/course.ps1` 等属于**操作者本机工作目录**中的文件（模型、设备适配、旧版脚本），不在本仓库内，需要自备并按文档先审阅后使用。
+
+## 工作目录约定（`work/`）
+
+`work/` 是运行期数据目录，默认不纳入版本库。Skill 约定每个页面使用独立目录 `work/<tag>/`（如 `u1i`、`u5ai44`），且多以「工作目录的上一级」为当前目录运行：
+
+```text
+work/<tag>/
+├── text.json          # 本页完整原文，按录音行顺序的字符串数组（角色扮演页含角色与逐轮台词）
+├── attempts.txt       # 追加式试音日志：页面代号 行号 样式 分数
+├── feedback.jsonl     # 每轮复盘：分项、橙词、改动、连续未提分计数
+├── receipt-*.json     # 单次录音的出分回执（行号、时间、依据、分数）
+├── pending-<行号>.json# 启动前写入、结束后归档的待核验记录（用于中断恢复）
+├── plan.json          # 角色扮演：选定角色、轮次、每轮 WAV 路径与哈希
+├── review-*.png       # 解析面板 / 结果取证截图（可选）
+└── NN_<样式>.wav      # 第 NN 行对应样式码的候选音频
+```
+
+样式码格式为 `<声音字母><两位速度><可选标志>`，例如 `K86` 表示 Kokoro `af_kore`、速度 0.86；`H84f` 在 `H84` 基础上叠加清晰化处理。完整对照见 [`references/voice-tuning.md`](references/voice-tuning.md)。
+
+## 测试
+
+```bash
+# 离线 Python 单测（10 + 3 项）
+python tests/test_review.py
+python tests/test_role_score.py
+```
+
+```powershell
+# 离线 PowerShell 测试（需 PowerShell 7；不打开 Edge、不发声）
+pwsh -File tests/reading.ps1
+pwsh -File tests/role_view.ps1
+```
+
+## 文档索引
+
+- [`SKILL.md`](SKILL.md) — 主流程与强制规则（Agent 首先阅读）
+- [`references/windows.md`](references/windows.md) — 现场核验、音频设备、授权后逐条操作、中断与同分复核、异常处理
+- [`references/score-feedback.md`](references/score-feedback.md) — 解析面板读数、词序定位、单项调整、重录前检查
+- [`references/role-play.md`](references/role-play.md) — 连续角色扮演：选角、备音、接话、复盘
+- [`references/voice-tuning.md`](references/voice-tuning.md) — 实测分项、样式码、历次经验
+- [`references/handoff.md`](references/handoff.md) — 接手旧任务与日志对照
+- [`docs/workflow.md`](docs/workflow.md) — 工作流程与设计说明：总流程图、行状态机、单条录音时序、复盘闭环、角色扮演流水线
+- [`docs/origin-notes.md`](docs/origin-notes.md) — 最初的录音任务交接笔记（由原始 txt 整理，含个人工作目录路径，仅作历史参考）
+- [`docs/handoff-prompt.md`](docs/handoff-prompt.md) — 给下一位操作者的完整交接提示词（历史资料）
+
+## 已知限制
+
+- UI Automation 定位依赖真实浏览器窗口与页面布局；目录自动收起、页面滚动、弹窗遮挡后必须重新定位控件，不能复用旧坐标或旧节点。
+- 不同单元/题型的页面结构可能不同；进入新页要先核对课程、单元、页码、题型与原文，不能沿用旧页的缓存、行号或角色。
+- 角色扮演一次 `Start` 对应整篇对话，无法在中途验证的异常（漏轮、错位、路由冲突）一律暂停而不是补播。
+- 调音记录来自特定课程与机器的实测，不代表对其他题目或账号的分数保证。
+- 本仓库不包含浏览器驱动、VB-CABLE 安装包或 TTS 模型；设备编号、PID、模型路径均需按现场重新核实。
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,16 @@
+# 运行期与本地文件（work/ 中的数据不应进入版本库）
+work/
+*.wav
+*.png
+*.jsonl
+receipt-*.json
+pending-*.json
+# 临时与缓存
+__pycache__/
+*.pyc
+.venv/
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
