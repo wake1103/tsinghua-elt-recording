@@ -38,6 +38,16 @@
 | Python 3.10+ | 标准库即可运行 `scripts/*.py` 与测试 |
 | 本地 TTS（可选） | 复用已有 WAV 时不需要；自行合成需要本机 `work/` 下的 Kokoro-ONNX 模型、voices、ttsdeps（NumPy、ONNX Runtime、eSpeak NG），或直接用 Windows `SAPI.SpVoice` |
 
+### 浏览器兼容性（重要）
+
+| 浏览器通道 | 只读核对 | 录音 / 出分 / 提交 |
+| --- | --- | --- |
+| 本机已登录的 **Microsoft Edge** | 支持 | **支持（唯一受支持通道）** |
+| Agent 的 **内置浏览器**（如 WorkBuddy Browser / IAB，Electron） | 仅可人工查看，不作为依据 | **不支持**：独立会话需重新登录、无按站点选 `CABLE Output` 的能力（会用系统默认麦克风）、UIA 脚本按 Edge 窗口与 `msedge` 音频会话定位，找不到它 |
+| **Edge 扩展通道**（连接用户的 Edge） | 可辅助读 DOM / 滚动 | 录音仍必须走脚本 `-Live`；扩展直接点「录音 / 停止 / Submit」会绕过互斥锁与回执校验，禁止 |
+
+因此，**内置浏览器可以打开页面看进度，但不能代替 Edge 完成录音和提交**；详细原因、只读用法与若要支持 IAB 所需的改造见 [`references/browser-compat.md`](references/browser-compat.md)。
+
 ## 安装
 
 把整个目录放到 Agent 的 skills 目录，并保留目录名 `tsinghua-elt-recording`：
@@ -73,7 +83,8 @@ tsinghua-elt-recording/
 │   ├── windows.md              # Windows UIA 只读核验、设备检查、授权后操作、中断复核
 │   ├── score-feedback.md       # 低分 → 解析 → 定位橙词 → 一次只改一处 → 重录前检查
 │   ├── voice-tuning.md         # 实测音色/样式码与调音记录
-│   └── role-play.md            # 连续角色扮演全流程
+│   ├── role-play.md            # 连续角色扮演全流程
+│   └── browser-compat.md       # Edge / Agent 内置浏览器 / 扩展通道兼容性说明
 ├── scripts/                    # 可执行脚本（见下表）
 ├── tests/                      # 纯离线测试
 ├── docs/                       # 项目说明与历史资料
@@ -141,12 +152,14 @@ pwsh -File tests/role_view.ps1
 - [`references/role-play.md`](references/role-play.md) — 连续角色扮演：选角、备音、接话、复盘
 - [`references/voice-tuning.md`](references/voice-tuning.md) — 实测分项、样式码、历次经验
 - [`references/handoff.md`](references/handoff.md) — 接手旧任务与日志对照
+- [`references/browser-compat.md`](references/browser-compat.md) — 浏览器兼容性：为何内置浏览器不能用于录音，只读与 Edge 扩展通道的正确用法
 - [`docs/workflow.md`](docs/workflow.md) — 工作流程与设计说明：总流程图、行状态机、单条录音时序、复盘闭环、角色扮演流水线
 - [`docs/origin-notes.md`](docs/origin-notes.md) — 最初的录音任务交接笔记（由原始 txt 整理，含个人工作目录路径，仅作历史参考）
 - [`docs/handoff-prompt.md`](docs/handoff-prompt.md) — 给下一位操作者的完整交接提示词（历史资料）
 
 ## 已知限制
 
+- **不支持 Agent 内置浏览器录音 / 提交**：IAB 是独立会话的 Electron 浏览器，无法沿用 Edge 的登录态与 `CABLE Output` 站点麦克风设置，现有 UIA / 音频会话脚本也定位不到它；只读核对可人工查看，但录音与提交必须使用已登录的 Edge。详见 [`references/browser-compat.md`](references/browser-compat.md)。
 - UI Automation 定位依赖真实浏览器窗口与页面布局；目录自动收起、页面滚动、弹窗遮挡后必须重新定位控件，不能复用旧坐标或旧节点。
 - 不同单元/题型的页面结构可能不同；进入新页要先核对课程、单元、页码、题型与原文，不能沿用旧页的缓存、行号或角色。
 - 角色扮演一次 `Start` 对应整篇对话，无法在中途验证的异常（漏轮、错位、路由冲突）一律暂停而不是补播。

@@ -6,6 +6,13 @@
 
 首个公开预览版本。
 
+### 文档补充（同日）
+
+- 新增 `references/browser-compat.md`，并在 `SKILL.md`、`README.md`、`references/windows.md` 中明确浏览器兼容性：
+  - 录音 / 出分 / 提交**只支持本机已登录的 Microsoft Edge**；
+  - Agent 的内置浏览器（WorkBuddy Browser / IAB，Electron）会话独立、无站点级麦克风设备选择、UIA 与音频会话脚本定位不到，**不能用于录音或提交**，仅可人工只读查看；
+  - Edge 扩展通道可辅助读取 DOM / 滚动，但录音、停止、提交仍须走脚本 `-Live` 流程。
+
 ### 包含
 
 - `SKILL.md`：逐句跟读（Listen and repeat / Pronunciation）与连续角色扮演（Role play）主流程。
