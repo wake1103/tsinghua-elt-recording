@@ -1,21 +1,42 @@
-MIT License
+# 非商业学习分享许可
 
-Copyright (c) 2026 wake1103
+版本：0.1.0-preview（0.1.0 预览版）
+版权所有 (c) 2026 wake1103
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+本软件及其相关文档、脚本、参考资料（以下简称“本项目”）**仅用于学习、研究与分享交流，严禁任何形式的商业行为**。使用、复制、修改或分享本项目即表示你已阅读并同意以下全部条款。
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+## 1. 允许的行为
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+在遵守本许可的前提下，任何人可以：
+
+- 下载、阅读、学习本项目的思路与实现；
+- 为自己或他人的学习目的复制、修改本项目；
+- 以非商业方式分享原版或修改版，但必须保留本许可、作者署名及来源链接，并注明是否做过修改。
+
+## 2. 严禁的商业行为
+
+未经版权所有者的书面许可，**不得将本项目用于任何商业用途**，包括但不限于：
+
+- 出售、出租、许可、转售本项目或其修改版、衍生作品；
+- 将本项目或基于本项目的服务用于收费课程、付费培训、付费社群、付费答疑、代做代录、代办作业等直接或间接获利行为；
+- 将本项目集成进商业产品、商业平台、商业软件或用于企业营利的服务；
+- 以引流、广告分成、打赏、会员订阅等任何方式利用本项目获取经济利益；
+- 提供任何形式的付费“包过”“代刷分”或类似服务。
+
+只要存在直接或间接的经济利益，即视为商业用途，无论金额大小。
+
+## 3. 使用前提与责任
+
+- 本项目仅用于辅助个人学习，使用者应自行确认所在学校、教师及课程平台允许的作答方式，并遵守平台规则与学术诚信要求。
+- 本项目不修改任何分数、进度、计时或请求数据，不包含也不应被用于获取他人账号、登录凭据或绕过平台限制。
+- 本项目按“现状”提供，不附带任何明示或暗示的担保；因使用、修改或分发本项目产生的任何后果与责任，由使用者自行承担，作者不承担任何责任。
+- 本项目与清华大学出版社、Unipus 及“新世界交互英语”平台无任何关联。
+
+## 4. 许可的终止
+
+一旦违反本许可（尤其是从事任何商业行为或删除署名与许可声明），你使用和分享本项目的权利自动终止，并应停止使用、删除全部副本。作者保留追究相关责任的权利。
+
+## 5. 其他
+
+- 本项目采用的许可不是 OSI 认可的开源许可，不授予任何商业使用权。
+- 本许可适用中华人民共和国法律。如本许可的任何条款被认定为无效或不可执行，不影响其余条款的效力。
