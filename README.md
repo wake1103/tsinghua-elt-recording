@@ -48,16 +48,32 @@
 
 因此，**内置浏览器可以打开页面看进度，但不能代替 Edge 完成录音和提交**；详细原因、只读用法与若要支持 IAB 所需的改造见 [`references/browser-compat.md`](references/browser-compat.md)。
 
-## 安装
+## 下载与安装
 
-把整个目录放到 Agent 的 skills 目录，并保留目录名 `tsinghua-elt-recording`：
+Skill 不需要安装依赖包，下载后放进 Agent 的 skills 目录即可。
+
+**方式一：直接下载 ZIP（推荐）**
+
+1. 打开 [Releases](https://github.com/wake1103/tsinghua-elt-recording/releases/latest)，在 `v0.1.0-preview` 下点击 **Source code (zip)** 下载并解压。
+2. 把解压出的文件夹放到 Agent 的 skills 目录，文件夹名保持 `tsinghua-elt-recording`：
+
+| 客户端 | 放置位置 |
+| --- | --- |
+| WorkBuddy | `C:\Users\<你的用户名>\.workbuddy\skills\tsinghua-elt-recording` |
+| 其他支持 Agent Skills 的客户端 | 其对应的 skills 目录 |
+
+确认目标目录下能直接看到 `SKILL.md` 即安装完成。
+
+**方式二：git clone**
 
 ```powershell
 # WorkBuddy（用户级 skills）
 git clone https://github.com/wake1103/tsinghua-elt-recording.git "$HOME\.workbuddy\skills\tsinghua-elt-recording"
 ```
 
-其他支持 Agent Skills 规范（`SKILL.md` 含 `name` / `description`）的客户端，放入其对应的 skills 目录即可；`agents/openai.yaml` 提供 Codex 风格的展示名与默认提示。
+之后更新执行 `git pull`（或重新下载覆盖）即可。装好后可以对新对话说“用 `$tsinghua-elt-recording` 只读核对当前页录音进度”来确认已生效。
+
+> 仓库只含 Skill 本体；VB-CABLE、本地 TTS 模型和你的 `work/` 数据需要自备。录音前请先按下一节完成设置。
 
 ## 使用方法
 
